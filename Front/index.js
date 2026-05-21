@@ -18,7 +18,7 @@ form.addEventListener("submit", async (event) => {
 
     try {
 
-        const resposta = await fetch("http://localhost:3000/cadastro", {
+        const resposta = await fetch("https://tinta-negra.onrender.com/cadastro", {
 
             method: "POST",
 
