@@ -1,78 +1,77 @@
 const express = require("express");
-const nodemailer = require("nodemailer");
 const cors = require("cors");
-require("dotenv").config()
+const { Resend } = require("resend");
+
+require("dotenv").config();
 
 const app = express();
+
+// RESEND
+const resend = new Resend(process.env.RESEND);
 
 app.use(cors({
     origin: "https://tinta-negra.vercel.app"
 }));
+
 app.use(express.json());
 
 app.post("/cadastro", async (req, res) => {
 
     const { nome, email } = req.body;
-    console.log(req.body)
 
-    // configuração do email
-    const transporter = nodemailer.createTransport({
-        host: "smtp.gmail.com",
-        port: 465,
-        secure: true,
-        auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASS
-        }
-    });
+    console.log(req.body);
 
     try {
-    console.log("Enviando email para " + req.body.email)
-        await transporter.sendMail({
 
-    from: process.env.EMAIL_USER,
+        console.log("Enviando email para " + email);
 
-    to: email,
+        await resend.emails.send({
 
-    subject: "Acesso aos dados - Tinta Negra",
+            from: "Tinta Negra <onboarding@resend.dev>",
 
-    html: `
-    
-        <h1>Olá, ${nome}</h1>
+            to: email,
 
-        <p>
-            Seu cadastro foi realizado com sucesso.
-        </p>
+            subject: "Acesso aos dados - Tinta Negra",
 
-        <p>
-            Clique no botão abaixo para acessar os dados
-            coletados pelo sistema da Tinta Negra:
-        </p>
+            html: `
+            
+                <h1>Olá, ${nome}</h1>
 
-        <a 
-            href="${process.env.LINK}"
-            style="
-                display:inline-block;
-                padding:15px 25px;
-                background:#f5b942;
-                color:black;
-                text-decoration:none;
-                border-radius:8px;
-                font-weight:bold;
-            "
-        >
-            Acessar Dados
-        </a>
+                <p>
+                    Seu cadastro foi realizado com sucesso.
+                </p>
 
-        <p style="margin-top:20px;">
-            Projeto acadêmico - Tinta Negra
-        </p>
+                <p>
+                    Clique no botão abaixo para acessar os dados
+                    coletados pelo sistema da Tinta Negra:
+                </p>
 
-    `
+                <a 
+                    href="${process.env.LINK}"
+                    style="
+                        display:inline-block;
+                        padding:15px 25px;
+                        background:#f5b942;
+                        color:black;
+                        text-decoration:none;
+                        border-radius:8px;
+                        font-weight:bold;
+                    "
+                >
+                    Acessar Dados
+                </a>
 
-    
-});
-    res.json({
+                <p style="margin-top:20px;">
+                    Projeto acadêmico - Tinta Negra
+                </p>
+
+            `
+        });
+
+        console.log("Email enviado com sucesso!");
+
+        res.json({
+            sucesso: true,
             mensagem: "O link foi enviado para seu email!"
         });
 
@@ -88,6 +87,14 @@ app.post("/cadastro", async (req, res) => {
 
 });
 
-app.listen(3000, () => {
-    console.log("Servidor rodando");
+// rota teste
+app.get("/", (req, res) => {
+    res.send("API ONLINE");
+});
+
+// PORTA DO RENDER
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Servidor rodando na porta ${PORT}`);
 });
