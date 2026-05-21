@@ -27,10 +27,12 @@ app.post("/cadastro", async (req, res) => {
 
         await resend.emails.send({
 
-            from: "Tinta Negra <onboarding@resend.dev>",
+            from:  "naoresponda@tintanegra.work.gd",
 
             to: email,
 
+            reply_to: "Tintanegrasenac@gmail.com",
+            
             subject: "Acesso aos dados - Tinta Negra",
 
             html: `
