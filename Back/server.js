@@ -1,86 +1,71 @@
 const express = require("express");
 const cors = require("cors");
-const { Resend } = require("resend");
+const emailjs = require("@emailjs/nodejs");
 
 require("dotenv").config();
 
 const app = express();
 
-// RESEND
-const resend = new Resend(process.env.RESEND);
-
+// CORS
 app.use(cors({
-    origin: "https://tinta-negra.vercel.app"
+    origin: [
+        "https://tinta-negra.vercel.app",
+        "https://tintanegra.work.gd"
+    ]
 }));
 
+// JSON
 app.use(express.json());
 
+// ROTA CADASTRO
 app.post("/cadastro", async (req, res) => {
 
     const { nome, email } = req.body;
 
+    console.log("Dados recebidos:");
     console.log(req.body);
 
     try {
 
-        console.log("Enviando email para " + email);
+        console.log("Enviando email para:", email);
 
-        await resend.emails.send({
+        // ENVIO EMAILJS
+        const response = await emailjs.send(
 
-            from:  "naoresponda@tintanegra.work.gd",
+            process.env.SERVICE_ID,
 
-            to: email,
+            process.env.TEMPLATE_ID,
 
-            reply_to: "Tintanegrasenac@gmail.com",
-            
-            subject: "Acesso aos dados - Tinta Negra",
+            {
+                nome: nome,
+                email: email,
+                link: process.env.LINK
+            },
 
-            html: `
-            
-                <h1>Olá, ${nome}</h1>
+            {
+                publicKey: process.env.PUBLIC_KEY,
 
-                <p>
-                    Seu cadastro foi realizado com sucesso.
-                </p>
+                privateKey: process.env.PRIVATE_KEY
+            }
+        );
 
-                <p>
-                    Clique no botão abaixo para acessar os dados
-                    coletados pelo sistema da Tinta Negra:
-                </p>
-
-                <a 
-                    href="${process.env.LINK}"
-                    style="
-                        display:inline-block;
-                        padding:15px 25px;
-                        background:#f5b942;
-                        color:black;
-                        text-decoration:none;
-                        border-radius:8px;
-                        font-weight:bold;
-                    "
-                >
-                    Acessar Dados
-                </a>
-
-                <p style="margin-top:20px;">
-                    Projeto acadêmico - Tinta Negra
-                </p>
-
-            `
-        });
+        console.log("Resposta EmailJS:");
+        console.log(response);
 
         console.log("Email enviado com sucesso!");
 
-        res.json({
+        // RESPOSTA SUCESSO
+        res.status(200).json({
             sucesso: true,
             mensagem: "O link foi enviado para seu email!"
         });
 
     } catch (erro) {
 
+        console.log("Erro ao enviar email:");
         console.log(erro);
 
+        // RESPOSTA ERRO
         res.status(500).json({
             sucesso: false,
             mensagem: "Erro ao enviar email"
@@ -89,14 +74,19 @@ app.post("/cadastro", async (req, res) => {
 
 });
 
-// rota teste
+// TESTE API
 app.get("/", (req, res) => {
+
     res.send("API ONLINE");
+
 });
 
-// PORTA DO RENDER
+// PORTA
 const PORT = process.env.PORT || 3000;
 
+// SERVIDOR
 app.listen(PORT, () => {
+
     console.log(`Servidor rodando na porta ${PORT}`);
+
 });
