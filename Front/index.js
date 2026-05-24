@@ -108,3 +108,74 @@ form.addEventListener("submit", async (event) => {
     }
 
 });
+
+
+/* ========================= */
+/* CARROSSEL */
+/* ========================= */
+
+const carousels = document.querySelectorAll(".carousel");
+
+carousels.forEach((carousel) => {
+
+    const images = carousel.querySelectorAll("img");
+
+    const indicators = carousel.querySelectorAll(".indicator");
+
+    const prevBtn = carousel.querySelector(".prev");
+
+    const nextBtn = carousel.querySelector(".next");
+
+    let currentIndex = 0;
+
+    function updateCarousel(index){
+
+        images.forEach((img) => {
+            img.classList.remove("active");
+        });
+
+        indicators.forEach((indicator) => {
+            indicator.classList.remove("active");
+        });
+
+        images[index].classList.add("active");
+
+        indicators[index].classList.add("active");
+    }
+
+    nextBtn.addEventListener("click", () => {
+
+        currentIndex++;
+
+        if(currentIndex >= images.length){
+            currentIndex = 0;
+        }
+
+        updateCarousel(currentIndex);
+    });
+
+    prevBtn.addEventListener("click", () => {
+
+        currentIndex--;
+
+        if(currentIndex < 0){
+            currentIndex = images.length - 1;
+        }
+
+        updateCarousel(currentIndex);
+    });
+
+    // troca automática
+    setInterval(() => {
+
+        currentIndex++;
+
+        if(currentIndex >= images.length){
+            currentIndex = 0;
+        }
+
+        updateCarousel(currentIndex);
+
+    }, 8000);
+
+});
